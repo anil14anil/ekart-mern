@@ -195,7 +195,10 @@ export const logout = async (req, res) => {
             message: "User logged out successfully"
         })
     } catch (error) {
-        
+        return res.status(500).json({
+          success: false,
+          message: error.message
+        })
     }
 }
 
@@ -285,11 +288,31 @@ export const changePassword = async (req, res) => {
     const {email} = req.params;
     const user = await User.findOne({email});
     if(!user){
-      res.status(400).json({
+      return res.status(400).json({
         status: false,
         message: "User not found"
       })
     }
+    if(!newPassword || !confirmPassword) {
+      return res.status(400).json({
+        status: false,
+        message: "All fields are required"
+      })
+    }
+    if(newPassword !== confirmPassword) {
+      return res.status(400).json({
+        status: false,
+        message: "Password do not match"
+      })
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, 10)
+    user.password = hashedPassword;
+    await user.save();
+    return res.status(200).json({
+      status: true,
+      message: "Password changed successfully"
+    })
+
   } catch (error) {
     res.status(500).json({
       status: false,
@@ -297,3 +320,5 @@ export const changePassword = async (req, res) => {
     })
   }
 }
+
+

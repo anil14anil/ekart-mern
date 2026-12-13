@@ -1,9 +1,10 @@
 import { User } from "../models/userModel.js";
+import jwt from "jsonwebtoken";
 
-export const isAuthenticated = async (req, res)=>{
+export const isAuthenticated = async (req, res, next)=>{
     try {
         const authHeader = req.headers.authorization;
-        if(!authHeader || !authHeader.startWith("Bearer ")){
+        if(!authHeader || !authHeader.startsWith("Bearer ")){
             return res.status(400).json({
                 status: false,
                 message: "Authorization token is missing or invalid"
