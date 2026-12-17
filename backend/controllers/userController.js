@@ -321,4 +321,40 @@ export const changePassword = async (req, res) => {
   }
 }
 
+export const allUser = async (_, res) => {
+  try {
+    const users = await User.find()
+    return res.status(200).json({
+      status: true,
+      users
+    })
+  } catch (error) {
+    res.status(500).json({
+      status: false,
+      message: error.message
+    })
+  }
+}
+
+export const getUserById = async (req, res) => {
+  try {
+    const {userId} = req.params;
+    const user = await User.findById(userId).select("-password -otp -otpExpiry -token");
+    if(!user){
+      res.status(400).json({
+        status: false,
+        message: "User not found"
+      })
+    }
+    res.status(200).json({
+      status: true,
+      user
+    })
+  } catch (error) {
+    res.status(500).json({
+      status: false,
+      message: error.message
+    })
+  }
+}
 

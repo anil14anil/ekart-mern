@@ -33,8 +33,22 @@ export const isAuthenticated = async (req, res, next)=>{
                 message: "User not found"
             })
         }
+        req.user = user;
         req.id = user._id;
         next();
+    } catch (error) {
+        return res.status(500).json({
+            status: false,
+            message: error.message
+        })
+    }
+}
+
+export const isAdmin = async (req, res, next)=>{
+    try {
+        if(req.user && req.user.role === "admin"){
+            next()
+        }
     } catch (error) {
         return res.status(500).json({
             status: false,
